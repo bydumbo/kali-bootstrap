@@ -40,7 +40,8 @@ Befehle:
   sync          Änderungen synchronisieren (leise, für den systemd-Timer)
   now           Änderungen sofort synchronisieren (mit Terminal-Ausgabe)
   status        Letzten Sync, offene Änderungen und Timer-Status anzeigen
-  log           Letzte 50 Zeilen aus ~/.local/state/kali-sync/sync.log anzeigen
+  log [anzahl]  Letzte ANZAHL Zeilen (1-10000, Standard 50) aus
+                ~/.local/state/kali-sync/sync.log anzeigen
   add <pfad>    Pfad (relativ zu $HOME oder absolut) zur Whitelist hinzufügen
 EOF
 }
@@ -662,10 +663,19 @@ cmd_status() {
 }
 
 cmd_log() {
-    if (( $# != 0 )); then
-        printf 'kali-sync log: keine zusätzlichen Argumente erwartet.\n' >&2
+    local lines=50
+    if (( $# > 1 )); then
+        printf 'kali-sync log: höchstens ein Argument (ANZAHL) erwartet.\n' >&2
         usage >&2
         exit 1
+    fi
+    if (( $# == 1 )); then
+        if [[ ! "$1" =~ ^[1-9][0-9]{0,4}$ ]] || (( 10#$1 > 10000 )); then
+            printf 'kali-sync log: ungültige ANZAHL "%s" (ganze Zahl von 1 bis 10000 erwartet).\n' "$1" >&2
+            usage >&2
+            exit 1
+        fi
+        lines="$1"
     fi
 
     if [[ -z "${HOME:-}" || ! -d "$HOME" ]]; then
@@ -678,7 +688,7 @@ cmd_log() {
         return 0
     fi
 
-    tail -n 50 -- "$log_file"
+    tail -n "$lines" -- "$log_file"
 }
 
 main() {
