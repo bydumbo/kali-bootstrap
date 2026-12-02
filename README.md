@@ -31,7 +31,7 @@ Nach dem Setup (neues Terminal oder `source ~/.zshrc`) stehen folgende Befehle z
 | `kali-sync sync` | Führt einen leisen Sync-Lauf aus (Commit, Pull mit `--rebase --autostash`, Push). Wird regulär vom `systemd`-Timer aufgerufen. |
 | `kali-sync now` | Wie `kali-sync sync`, jedoch mit direkter Statusausgabe im Terminal (empfohlen vor dem Zuklappen/Herunterfahren). |
 | `kali-sync status` | Zeigt den letzten erfolgreichen Sync (`last_success`), eventuelle letzte Fehlermeldungen, offene Änderungen (`ks status --short`) und den `systemd`-Timer-Status. |
-| `kali-sync log` | Zeigt die letzten 50 Zeilen aus `~/.local/state/kali-sync/sync.log` (rotiert automatisch ab 1 MB). |
+| `kali-sync log [anzahl]` | Zeigt die letzten `anzahl` Zeilen (Standard 50, erlaubt 1–10000) aus `~/.local/state/kali-sync/sync.log` (rotiert automatisch ab 1 MB). Ungültige Werte (z. B. `0`, `10001`, `abc`) brechen mit Exit-Code 1 und Hilfetext ab. |
 | `kali-sync add <pfad>` | Ergänzt `<pfad>` direkt über `# END WHITELIST` in `~/.gitignore` (bei verschachtelten Pfaden wie `.config/obsidian` inkl. Elternkette), prüft die Erfassung per `ks check-ignore -v` und committet `~/.gitignore`. |
 | `ks <git-befehl>` | Shell-Alias für `git --git-dir=$HOME/.kali-sync --work-tree=$HOME`, um direkt Git-Befehle auf dem Sync-Repo auszuführen (z. B. `ks status`, `ks log`, `ks diff`). |
 | `./setup.sh` | Richtet ein Gerät ein oder aktualisiert Skripte, Hooks, Units und Konfiguration idempotent. |
@@ -108,7 +108,10 @@ Bei unklaren Fehlern zuerst den letzten Zustand und das Protokoll prüfen:
 
 ```bash
 kali-sync status
-kali-sync log
+kali-sync log        # letzte 50 Zeilen (Standard)
+kali-sync log 200    # letzte 200 Zeilen (erlaubt: 1 bis 10000)
 ```
+
+Ohne Angabe gibt `kali-sync log` die letzten 50 Zeilen aus; mit `kali-sync log [anzahl]` lassen sich zwischen 1 und 10000 Zeilen anzeigen. Berücksichtigt wird dabei nur die aktuelle `sync.log`.
 
 Das vollständige Protokoll liegt unter `~/.local/state/kali-sync/sync.log` (ältere Einträge nach Rotation unter `sync.log.1`).
